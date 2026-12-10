@@ -1,0 +1,47 @@
+
+import numpy as np
+
+grid = np.random.randint(0, 2, (3, 3))
+
+iterations = 5
+
+print("Initial Traffic Grid:")
+print(grid)
+
+for step in range(iterations):
+
+    new_grid = grid.copy()
+
+    for i in range(3):
+        for j in range(3):
+
+            neighbors = []
+
+            if i > 0:
+                neighbors.append(grid[i-1][j])
+
+            if i < 2:
+                neighbors.append(grid[i+1][j])
+
+            if j > 0:
+                neighbors.append(grid[i][j-1])
+
+            if j < 2:
+                neighbors.append(grid[i][j+1])
+
+            traffic = sum(neighbors)
+
+            if traffic >= 2:
+                new_grid[i][j] = 1
+            else:
+                new_grid[i][j] = 0
+
+    grid = new_grid
+
+    print("\nIteration:", step + 1)
+    print(grid)
+
+print("\nFinal Traffic Grid:")
+print(grid)
+
+print("Total Congested Roads:", np.sum(grid))
