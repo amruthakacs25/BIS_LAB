@@ -1,0 +1,71 @@
+
+import random
+
+def fitness(chromosome):
+    x = int(chromosome, 2)
+    return x ** 2
+
+POP_SIZE = 6
+CHROMOSOME_LENGTH = 5
+MUTATION_RATE = 0.1
+GENERATIONS = 20
+
+population = [
+    ''.join(random.choice('01')
+            for _ in range(CHROMOSOME_LENGTH))
+    for _ in range(POP_SIZE)
+]
+
+def selection(population):
+    a, b = random.sample(population, 2)
+    return a if fitness(a) > fitness(b) else b
+
+def crossover(parent1, parent2):
+    point = random.randint(1, CHROMOSOME_LENGTH - 1)
+    child1 = parent1[:point] + parent2[point:]
+    child2 = parent2[:point] + parent1[point:]
+    return child1, child2
+
+def mutation(chromosome):
+    chromosome = list(chromosome)
+
+    for i in range(len(chromosome)):
+        if random.random() < MUTATION_RATE:
+            chromosome[i] = '1' if chromosome[i] == '0' else '0'
+
+    return ''.join(chromosome)
+
+best_solution = None
+
+for generation in range(GENERATIONS):
+    population = sorted(population, key=fitness, reverse=True)
+
+    if best_solution is None or fitness(population[0]) > fitness(best_solution):
+        best_solution = population[0]
+
+    print("Generation:", generation + 1,
+          "Best x:", int(best_solution, 2),
+          "Fitness:", fitness(best_solution))
+
+    new_population = [population[0]]
+
+    while len(new_population) < POP_SIZE:
+        parent1 = selection(population)
+        parent2 = selection(population)
+
+        child1, child2 = crossover(parent1, parent2)
+
+        child1 = mutation(child1)
+        child2 = mutation(child2)
+
+        new_population.extend([child1, child2])
+
+    population = new_population[:POP_SIZE]
+
+print("\nBest Solution:", best_solution)
+print("Best x:", int(best_solution, 2))
+print("Maximum Fitness:", fitness(best_solution))
+
+
+   
+        
