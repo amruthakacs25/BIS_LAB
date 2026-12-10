@@ -1,0 +1,84 @@
+
+import random
+
+NUM_WOLVES = 10
+ITERATIONS = 50
+
+def fitness(wolf):
+    water, fertilizer, sunlight = wolf
+
+    yield_value = 100 - (
+        0.4 * (water - 50) ** 2
+        + 0.3 * (fertilizer - 30) ** 2
+        + 0.3 * (sunlight - 8) ** 2
+    )
+
+    return yield_value
+
+wolves = [
+    [
+        random.uniform(10, 100),
+        random.uniform(5, 60),
+        random.uniform(2, 12)
+    ]
+    for _ in range(NUM_WOLVES)
+]
+
+alpha = None
+beta = None
+delta = None
+
+for iteration in range(ITERATIONS):
+
+    wolves.sort(key=fitness, reverse=True)
+
+    alpha = wolves[0][:]
+    beta = wolves[1][:]
+    delta = wolves[2][:]
+
+    a = 2 - 2 * iteration / ITERATIONS
+
+    for i in range(NUM_WOLVES):
+
+        new_position = []
+
+        for j in range(3):
+
+            r1, r2 = random.random(), random.random()
+            A1 = 2 * a * r1 - a
+            C1 = 2 * r2
+            D_alpha = abs(C1 * alpha[j] - wolves[i][j])
+            X1 = alpha[j] - A1 * D_alpha
+
+            r1, r2 = random.random(), random.random()
+            A2 = 2 * a * r1 - a
+            C2 = 2 * r2
+            D_beta = abs(C2 * beta[j] - wolves[i][j])
+            X2 = beta[j] - A2 * D_beta
+
+            r1, r2 = random.random(), random.random()
+            A3 = 2 * a * r1 - a
+            C3 = 2 * r2
+            D_delta = abs(C3 * delta[j] - wolves[i][j])
+            X3 = delta[j] - A3 * D_delta
+
+            new_value = (X1 + X2 + X3) / 3
+            new_position.append(new_value)
+
+        new_position[0] = max(10, min(100, new_position[0]))
+        new_position[1] = max(5, min(60, new_position[1]))
+        new_position[2] = max(2, min(12, new_position[2]))
+
+        wolves[i] = new_position
+
+    print("Iteration:", iteration + 1,
+          "Best Yield:", round(fitness(alpha), 2))
+
+wolves.sort(key=fitness, reverse=True)
+best = wolves[0]
+
+print("\nOptimal Crop Management:")
+print("Water:", round(best[0], 2), "litres")
+print("Fertilizer:", round(best[1], 2), "grams")
+print("Sunlight:", round(best[2], 2), "hours")
+print("Maximum Crop Yield:", round(fitness(best), 2))
