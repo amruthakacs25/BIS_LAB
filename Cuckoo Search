@@ -1,0 +1,85 @@
+
+import random
+
+roads = ["North", "South", "East", "West"]
+vehicles = [40, 30, 50, 20]
+
+NUM_NESTS = 10
+PA = 0.25
+ITERATIONS = 50
+CYCLE_TIME = 120
+MIN_GREEN = 10
+
+def generate_nest():
+    values = [random.uniform(1, 10) for _ in range(4)]
+    remaining = CYCLE_TIME - MIN_GREEN * 4
+    total = sum(values)
+
+    return [
+        MIN_GREEN + (v / total) * remaining
+        for v in values
+    ]
+
+def fitness(nest):
+    total_waiting = 0
+
+    for i in range(4):
+        red_time = CYCLE_TIME - nest[i]
+        waiting = vehicles[i] * (red_time ** 2) / (2 * CYCLE_TIME)
+        total_waiting += waiting
+
+    return total_waiting
+
+def levy_flight(nest):
+    new_nest = []
+
+    for value in nest:
+        step = random.gauss(0, 1) / (
+            abs(random.gauss(0, 1)) ** (1 / 1.5) + 0.01
+        )
+
+        new_nest.append(max(1, value + step * 3))
+
+    return generate_from_values(new_nest)
+
+def generate_from_values(values):
+    remaining = CYCLE_TIME - MIN_GREEN * 4
+    total = sum(values)
+
+    return [
+        MIN_GREEN + (v / total) * remaining
+        for v in values
+    ]
+
+nests = [generate_nest() for _ in range(NUM_NESTS)]
+
+best_nest = min(nests, key=fitness)
+
+for iteration in range(ITERATIONS):
+
+    for i in range(NUM_NESTS):
+        new_nest = levy_flight(nests[i])
+
+        if fitness(new_nest) < fitness(nests[i]):
+            nests[i] = new_nest
+
+    nests.sort(key=fitness)
+
+    for i in range(int(PA * NUM_NESTS)):
+        nests[-(i + 1)] = generate_nest()
+
+    current_best = min(nests, key=fitness)
+
+    if fitness(current_best) < fitness(best_nest):
+        best_nest = current_best
+
+    print("Iteration:", iteration + 1,
+          "Waiting Time:", round(fitness(best_nest), 2))
+
+print("\nOptimal Traffic Signal Timings:")
+
+for i in range(4):
+    print(roads[i], ":", round(best_nest[i], 2), "seconds")
+
+print("\nMinimum Waiting Cost:", round(fitness(best_nest), 2))
+print("Total Green Time:", round(sum(best_nest), 2), "seconds")
