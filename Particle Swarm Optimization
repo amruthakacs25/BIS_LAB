@@ -1,0 +1,45 @@
+
+import random
+
+def fitness(x):
+    return x ** 2
+
+NUM_PARTICLES = 10
+ITERATIONS = 50
+W = 0.5
+C1 = 1.5
+C2 = 1.5
+
+particles = [random.uniform(-10, 10) for _ in range(NUM_PARTICLES)]
+velocities = [random.uniform(-1, 1) for _ in range(NUM_PARTICLES)]
+
+pbest = particles.copy()
+gbest = min(pbest, key=fitness)
+
+for i in range(ITERATIONS):
+
+    for j in range(NUM_PARTICLES):
+
+        r1 = random.random()
+        r2 = random.random()
+
+        velocities[j] = (
+            W * velocities[j]
+            + C1 * r1 * (pbest[j] - particles[j])
+            + C2 * r2 * (gbest - particles[j])
+        )
+
+        particles[j] += velocities[j]
+
+        if fitness(particles[j]) < fitness(pbest[j]):
+            pbest[j] = particles[j]
+
+        if fitness(pbest[j]) < fitness(gbest):
+            gbest = pbest[j]
+
+    print("Iteration:", i + 1,
+          "Best Position:", round(gbest, 4),
+          "Minimum Value:", round(fitness(gbest), 6))
+
+print("\nBest Position:", round(gbest, 4))
+print("Minimum Value:", round(fitness(gbest), 6))
